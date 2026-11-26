@@ -1,0 +1,46 @@
+Lesemaus · Klickbarer Prototyp
+==============================
+
+index.html ist der komplette Prototyp in EINER Datei:
+Design, Logik, Schrift, Buchcover und Profilbilder sind eingebettet.
+Kein Server, keine Installation, kein Internet nötig. Alle Daten sind erfunden (Mock).
+
+
+Öffnen
+   - Am Laptop: index.html doppelklicken (Chrome, Edge, Firefox, Safari).
+     Mobilansicht: Fenster schmaler als 960 px ziehen oder F12, dann Strg+Umschalt+M.
+   - Auf dem Handy: index.html online stellen, z. B. per https://app.netlify.com/drop
+     (Ordner ins Fenster ziehen, Link aufs Handy schicken). Oder im Ordner
+     "python -m http.server 8000" starten und im selben WLAN die IP des Laptops öffnen.
+
+
+Zwischen zwei Testpersonen zurücksetzen
+   - Profil (Avatar oben rechts) → "Für die Testleitung" → "Prototyp zurücksetzen", oder
+   - an die Adresse "?reset" anhängen: index.html?reset#/heute
+   Eingaben bleiben sonst im Browser gespeichert (localStorage).
+
+
+Startpunkte (an die Adresse anhängen, z. B. index.html#/heute)
+   #/heute                      Startseite: Gerade am Lesen, Club, Empfehlung
+   #/buch/secret-history        Buch-Screen aus dem Mockup (Lesestand, Notizen, Buch beenden)
+   #/clubs                      Leseclubs (inkl. offener Einladung)
+   #/club/pcy                   Club: Buch, Abstimmung, Treffen, Diskussion, Mitglieder
+   #/club/pcy/abstimmung        Buch vorschlagen und mit 2 Stimmen abstimmen
+   #/club/pcy/diskussion        Diskussion mit Spoilerschutz, kommentieren, liken
+   #/entdecken                  Suche, "Worauf hast du Lust?", Empfehlungen von Menschen
+   #/entdecken/lust             Buch nach Stimmung und Länge finden
+   #/person/mia                 Profil von Floppa mit Geschmacks-Match
+   #/bibliothek                 Regale: Lese ich, Stapel, Gelesen
+   #/profil                     Profil mit Jahresrückblick (Folien zum Durchtippen)
+   #/einladung/fantasy          Einladungslink öffnen: annehmen, Goodreads-Import, beitreten
+
+
+Was im Prototyp nur angedeutet ist
+   Buttons wie "Club gründen", "Kalender", Einstellungen zu Ziel, Streak und Sichtbarkeit
+   zeigen einen kurzen Hinweis statt einer echten Funktion. Teilen, Link kopieren und
+   der Goodreads-Import sind simuliert. Die Suche kennt rund 25 Bücher.
+
+
+Quellen
+   - Buchcover: Open Library (openlibrary.org)
+   - Schrift: Manrope und Newsreader, SIL Open Font License

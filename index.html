@@ -1,36 +1,490 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#07060d">
-  <title>Lesemaus</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+  <meta name="theme-color" content="#0b0a14">
+  <meta name="color-scheme" content="dark">
+  <title>Lesemaus · Prototyp</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="proto.css">
 </head>
-<body>
-  <div class="atmosphere" aria-hidden="true">
-    <div class="fog fog-1"></div>
-    <div class="fog fog-2"></div>
-    <div class="fog fog-3"></div>
-    <div class="motes" id="motes"></div>
-    <div class="grain"></div>
+<body data-state="reading" data-view="heute">
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.8 5 4.9"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9.5 7C6.5 8 5 10.4 5 13.5V17h4.5v-4.5H7c0-1.8 1-3.2 2.8-3.8zM18.5 7c-3 1-4.5 3.4-4.5 6.5V17h4.5v-4.5H16c0-1.8 1-3.2 2.8-3.8z"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5V20h-5.5v-5.5h-5V20H4z"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+      <symbol id="i-books" viewBox="0 0 24 24"><path d="M5 4h3v16H5zM10 4h3v16h-3z"/><path d="M15.2 5.2l2.8-.8 3.5 14.8-2.8.8z"/></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-3.6-5 3.6z"/></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5c.6 4.3 2.2 5.9 6.5 6.5-4.3.6-5.9 2.2-6.5 6.5-.6-4.3-2.2-5.9-6.5-6.5 4.3-.6 5.9-2.2 6.5-6.5z"/><path d="M18.5 15.5c.3 1.8.9 2.4 2.5 2.7-1.6.3-2.2.9-2.5 2.6-.3-1.7-.9-2.3-2.5-2.6 1.6-.3 2.2-.9 2.5-2.7z"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-7.5L7 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M7 11H5.5A1.5 1.5 0 0 0 4 12.5v6A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H17"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
+      <symbol id="i-vote" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l2.7 2.7L16.5 9"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.2h-4.2"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></symbol>
+      <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></symbol>
+      <symbol id="i-stack" viewBox="0 0 24 24"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/></symbol>
+      <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.3-5.5 6.5-5.5 1.6 0 3 .4 4.2 1.2"/><path d="M18 14v6M15 17h6"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="sky" aria-hidden="true"></div>
+
+  <!-- Desktop: globale Navigation oben (Semler & Tschierschke 7.2: flache IA, 4 Bereiche) -->
+  <header class="topbar">
+    <a class="logo" href="#/heute"><span class="logo-moon" aria-hidden="true">☾</span>Lesemaus</a>
+    <nav class="topnav" aria-label="Hauptnavigation">
+      <a href="#/heute" data-tab="heute">Heute</a>
+      <a href="#/clubs" data-tab="clubs">Leseclubs</a>
+      <a href="#/entdecken" data-tab="entdecken">Entdecken</a>
+      <a href="#/bibliothek" data-tab="bibliothek">Bibliothek</a>
+    </nav>
+    <a class="avatar-btn" href="#/profil" data-tab="profil" aria-label="Dein Profil und Rückblick"><span class="avatar" aria-hidden="true">B<img src="img/bingus.jpg" alt="" onerror="this.remove()"></span></a>
+  </header>
+
+  <!-- Mobil: hierarchische Navigation zurück, Titel erscheint erst, wenn der große Titel verschwindet -->
+  <header class="appbar" id="appbar">
+    <a class="back-btn" id="back-btn" href="#/heute" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span id="back-label">Zurück</span></a>
+    <span class="appbar-logo" id="appbar-logo" aria-hidden="true">☾</span>
+    <span class="appbar-title" id="appbar-title" aria-hidden="true"></span>
+    <a class="avatar-btn" href="#/profil" aria-label="Dein Profil und Rückblick"><span class="avatar" aria-hidden="true">B<img src="img/bingus.jpg" alt="" onerror="this.remove()"></span></a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- Alle Screens außer dem Buch werden hier per JavaScript gezeichnet -->
+    <div class="page view" id="view"></div>
+
+    <!-- Buch-Screen „The Secret History“: das überarbeitete Mockup -->
+    <div class="page view-book" id="view-book" hidden>
+      <nav class="crumbs" aria-label="Brotkrumen">
+        <ol>
+          <li><a href="#/bibliothek">Bibliothek</a></li>
+          <li><a href="#/bibliothek" id="crumb-shelf">Gerade am Lesen</a></li>
+          <li aria-current="page">The Secret History</li>
+        </ol>
+      </nav>
+
+      <div class="layout">
+        <aside class="book-aside" aria-label="Über das Buch">
+          <!-- Nur auf dem Desktop: dort füllt das Cover die Seitenspalte; mobil zählt jeder Platz für den Lesestand -->
+          <div class="cover" role="img" aria-label="Cover von The Secret History">
+            <span class="cover-rule"></span>
+            <span class="cover-title">The<br>Secret<br>History</span>
+            <span class="cover-art" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="xMidYMax meet"><path d="M4 6h52v4H4zM8 10h44l-4 6H12zM14 18h4v70h-4zM22 18h4v70h-4zM34 18h4v70h-4zM42 18h4v70h-4zM12 88h36v4H12zM6 92h48v6H6z"/><path d="M28 18h4v70h-4z" opacity=".55"/></svg></span>
+            <span class="cover-author">Donna Tartt</span>
+            <img class="cover-img" src="https://covers.openlibrary.org/b/isbn/9781400031702-L.jpg?default=false" alt="" loading="lazy" decoding="async">
+          </div>
+
+          <header class="book-id">
+            <p class="status" id="status"><span class="status-dot" aria-hidden="true"></span><span id="status-text"></span></p>
+            <h1 class="book-title" id="book-title" data-page-title>The Secret History</h1>
+            <p class="book-author">Donna Tartt</p>
+            <p class="book-meta">1992 · Roman · 559 Seiten</p>
+          </header>
+
+          <section class="card goal goal-strip" id="goal" aria-label="Lese-Challenge"></section>
+        </aside>
+
+        <div class="book-main">
+          <section class="card memory" id="memory" aria-labelledby="memory-title">
+            <div class="card-head">
+              <div>
+                <h2 class="h2" id="memory-title">So war es für dich</h2>
+                <p class="sub" id="memory-span"></p>
+              </div>
+              <button class="text-btn" type="button" data-action="finish"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-pen"/></svg>Bearbeiten</button>
+            </div>
+            <div class="memory-rating" id="memory-rating"></div>
+            <ul class="memory-sub" id="memory-sub"></ul>
+            <ul class="tags" id="memory-moods" aria-label="Deine Stimmungen"></ul>
+            <blockquote class="memory-quote" id="memory-quote"></blockquote>
+            <div class="memory-notes" id="memory-notes"></div>
+            <p class="sub memory-empty" id="memory-empty">Du hast nichts weiter festgehalten. Das kannst du jederzeit nachholen.</p>
+          </section>
+
+          <section class="card next" id="next" aria-labelledby="next-title">
+            <h2 class="h2" id="next-title"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>Für danach, von Floppa</h2>
+            <a class="next-body" href="#/buch/bunny">
+              <div class="mini-cover mini-cover-bunny" aria-hidden="true"><span>bunny</span><img class="cover-img" src="https://covers.openlibrary.org/b/id/8807371-M.jpg" alt="" loading="lazy" decoding="async"></div>
+              <div>
+                <p class="next-book">Bunny <span class="sub">· Mona Awad</span></p>
+                <p class="next-why">„Wenn dich die Clique in Hampden nicht losgelassen hat: dieselbe Mischung aus Uni, Sog und Unbehagen, nur seltsamer.“</p>
+                <p class="sub"><strong class="match">91 % Geschmacks-Match</strong> · ihr mögt beide düster und atmosphärisch</p>
+              </div>
+            </a>
+            <button class="btn btn-secondary btn-sm" type="button" id="want-btn" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Auf meinen Stapel</span></button>
+          </section>
+
+          <section class="card progress" id="progress" aria-labelledby="progress-title">
+            <div class="card-head">
+              <div class="progress-main">
+                <h2 class="h2" id="progress-title">Dein Lesestand</h2>
+                <div class="progress-line">
+                  <p class="progress-value" id="progress-value-row"><span id="progress-value">S. 512</span> <span class="progress-of" id="progress-of">von 559</span></p>
+                  <div class="segmented segmented-sm edition" id="edition" role="radiogroup" aria-label="Ausgabe">
+                    <label><input type="radio" name="edition" value="print" checked><span>Taschenbuch</span></label>
+                    <label><input type="radio" name="edition" value="kindle"><span>Kindle</span></label>
+                  </div>
+                </div>
+                <p class="sub" id="progress-since"></p>
+              </div>
+            </div>
+
+            <figure class="trail" id="trail">
+              <div class="trail-members" id="trail-members" aria-hidden="true"></div>
+              <div class="trail-track" aria-hidden="true"><span class="trail-read" id="trail-read"></span><span class="trail-ahead" id="trail-ahead"></span></div>
+              <div class="trail-marks" id="trail-marks"></div>
+              <figcaption class="trail-legend">
+                <span><span class="dot dot-note"><svg class="ic"><use href="#i-note"/></svg></span>Deine Notizen</span>
+                <span><span class="dot dot-post"><svg class="ic"><use href="#i-chat"/></svg></span>Kommentare aus dem Club</span>
+              </figcaption>
+            </figure>
+
+            <div class="actions" id="progress-actions">
+              <button class="btn btn-primary" type="button" data-action="progress"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>Lesestand eintragen</button>
+              <button class="btn btn-secondary" type="button" data-action="finish"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Buch beenden</button>
+            </div>
+          </section>
+
+          <section class="card club" aria-labelledby="club-title">
+            <div class="card-head">
+              <div>
+                <p class="h2">Dein Leseclub</p>
+                <h2 class="card-title" id="club-title">Performative Classics Yappers</h2>
+              </div>
+              <a class="btn btn-tonal btn-sm" href="#/club/pcy">Zum Club<svg class="ic ic-sm" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+            </div>
+            <ul class="members" id="members"></ul>
+
+            <div class="meeting">
+              <div class="meeting-date" aria-hidden="true" id="book-meeting-date"></div>
+              <div class="meeting-info">
+                <h3 class="meeting-title">Treffen zum Buch</h3>
+                <p class="sub"><span><svg class="ic ic-sm" aria-hidden="true"><use href="#i-cal"/></svg><span id="book-meeting-when"></span></span><span><svg class="ic ic-sm" aria-hidden="true"><use href="#i-pin"/></svg>Folk Valley &amp; online</span></p>
+              </div>
+              <div class="rsvp" role="radiogroup" aria-labelledby="rsvp-label">
+                <p class="rsvp-label" id="rsvp-label">Bist du dabei?</p>
+                <label><input type="radio" name="rsvp" value="yes"><span>Dabei</span></label>
+                <label><input type="radio" name="rsvp" value="maybe"><span>Vielleicht</span></label>
+                <label><input type="radio" name="rsvp" value="no"><span>Nein</span></label>
+              </div>
+            </div>
+          </section>
+
+          <section class="card talk" aria-labelledby="talk-title">
+            <div class="card-head">
+              <div>
+                <h2 class="h2" id="talk-title">Kommentare</h2>
+                <p class="sub" id="talk-sub"></p>
+              </div>
+              <a class="btn btn-tonal btn-sm" href="#/club/pcy/diskussion">Diskussion<svg class="ic ic-sm" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+            </div>
+            <ol class="feed" id="posts"></ol>
+          </section>
+
+          <section class="card notes" aria-labelledby="notes-title">
+            <div class="card-head">
+              <div>
+                <h2 class="h2" id="notes-title">Deine Notizen</h2>
+                <p class="sub">Privat oder für den Club, pro Notiz</p>
+              </div>
+              <button class="btn btn-tonal btn-sm" type="button" data-action="note" aria-label="Notiz hinzufügen"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus"/></svg>Notiz</button>
+            </div>
+            <ol class="feed" id="notes"></ol>
+          </section>
+
+          <footer class="page-foot">
+            <p>Lesemaus · Gemeinsam lesen im kleinen Kreis</p>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Mobil: Hauptaktion in der Daumenzone, erscheint erst, wenn die Aktionen der Karte aus dem Blick sind -->
+  <div class="cta-bar" id="cta-bar" aria-hidden="true">
+    <button class="btn btn-primary" type="button" data-action="progress" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg><span class="cta-text">Lesestand</span></button>
+    <button class="btn btn-secondary" type="button" data-action="finish" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="cta-text">Buch beenden</span></button>
   </div>
 
-  <header class="topbar" id="topbar" hidden></header>
-  <main class="view" id="view"></main>
+  <nav class="tabbar" aria-label="Hauptnavigation">
+    <a href="#/heute" data-tab="heute"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Heute</a>
+    <a href="#/clubs" data-tab="clubs"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Leseclubs</a>
+    <a href="#/entdecken" data-tab="entdecken"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg>Entdecken</a>
+    <a href="#/bibliothek" data-tab="bibliothek"><svg class="ic" aria-hidden="true"><use href="#i-books"/></svg>Bibliothek</a>
+  </nav>
 
-  <div class="toasts" id="toasts" aria-live="polite"></div>
-  <dialog class="modal" id="modal"></dialog>
+  <!-- Sheet: Buch beenden – Erleben festhalten -->
+  <dialog class="sheet" id="finish-sheet" aria-labelledby="finish-title" aria-describedby="finish-desc">
+    <form class="sheet-form" id="finish-form" novalidate>
+      <header class="sheet-head">
+        <span class="grabber" aria-hidden="true"></span>
+        <div class="sheet-head-row">
+          <div class="sheet-head-text">
+            <h2 class="sheet-title" id="finish-title">Buch beenden</h2>
+            <p class="sub" id="finish-desc">The Secret History</p>
+          </div>
+          <button class="icon-btn" type="button" data-close aria-label="Schließen"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </header>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/config.js"></script>
-  <script src="js/cloud.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/store.js"></script>
+      <div class="sheet-body">
+        <p class="notice" id="finish-notice" hidden></p>
+        <fieldset class="field">
+          <legend class="field-label">Wie hat es dir gefallen?</legend>
+          <div class="rating-row">
+            <div class="stars-input stars-lg" data-name="rating" data-label="Gesamtbewertung"></div>
+            <output class="rating-out" id="rating-out" aria-live="polite"></output>
+          </div>
+          <details class="disclosure" id="sub-ratings">
+            <summary>Genauer bewerten</summary>
+            <div class="sub-grid">
+              <span>Schreibstil</span><div class="stars-input stars-sm" data-name="style" data-label="Schreibstil"></div>
+              <span>Handlung</span><div class="stars-input stars-sm" data-name="plot" data-label="Handlung"></div>
+              <span>Figuren</span><div class="stars-input stars-sm" data-name="characters" data-label="Figuren"></div>
+            </div>
+          </details>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend class="field-label">Welcher Vibe bleibt?</legend>
+          <div class="vibe-groups" id="mood-chips"></div>
+          <div class="vibe-picked" id="vibe-picked"></div>
+          <p class="sr-only" id="vibe-status" aria-live="polite"></p>
+          <div class="vibe-search">
+            <div class="searchbox">
+              <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+              <label class="sr-only" for="vibe-input">Vibe suchen oder neu anlegen</label>
+              <input type="text" id="vibe-input" maxlength="24" placeholder="Vibe suchen oder neu anlegen" autocomplete="off" enterkeyhint="done" aria-controls="vibe-results" aria-describedby="vibe-search-hint">
+            </div>
+            <p class="sr-only" id="vibe-search-hint">Enter übernimmt den ersten Treffer, Pfeil runter wechselt in die Liste, Escape leert die Suche.</p>
+            <ul class="vibe-results" id="vibe-results" hidden></ul>
+            <div class="vibe-family" id="vibe-family" hidden>
+              <div class="vibe-family-head">
+                <p class="chips-label" id="vibe-family-q"></p>
+                <button type="button" class="text-btn text-btn-muted" id="vibe-family-cancel">Abbrechen</button>
+              </div>
+              <div class="chips" id="vibe-family-chips"></div>
+              <p class="hint">Die Familie sorgt dafür, dass dein Vibe im Rückblick und bei „Worauf hast du Lust?“ mitzählt.</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="field field-split">
+          <legend class="field-label">Was nimmst du mit?</legend>
+          <div class="field">
+            <label class="text-label" for="note"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-lock"/></svg>Nur für dich</label>
+            <textarea id="note" rows="3" placeholder="Ein Gedanke, ein Gefühl, ein Moment"></textarea>
+          </div>
+          <div class="field">
+            <label class="text-label" for="comment"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-users"/></svg>Für den Club</label>
+            <textarea id="comment" rows="3" placeholder="Was willst du mit den anderen teilen?" aria-describedby="comment-hint"></textarea>
+            <p class="hint" id="comment-hint">Sehen nur Mitglieder, die das Buch auch beendet haben. Kein Spoiler.</p>
+          </div>
+        </fieldset>
+
+        <details class="disclosure" id="quote-field">
+          <summary><svg class="ic ic-sm" aria-hidden="true"><use href="#i-quote"/></svg>Lieblingsstelle festhalten</summary>
+          <div class="disclosure-body">
+            <label class="sr-only" for="quote">Lieblingsstelle</label>
+            <textarea id="quote" rows="2" placeholder="Die Stelle, die du nicht vergessen willst"></textarea>
+            <label class="inline-field">Seite <input type="number" id="quote-page" inputmode="numeric" min="1" max="559" aria-describedby="quote-page-hint"></label>
+            <p class="hint hint-warn" id="quote-page-hint" aria-live="polite"></p>
+          </div>
+        </details>
+
+        <div class="field field-row">
+          <label class="field-label" for="finished-at">Beendet am</label>
+          <input type="date" id="finished-at">
+        </div>
+
+        <div class="reopen" id="reopen" hidden>
+          <p class="hint">Doch noch nicht fertig?</p>
+          <button class="text-btn" type="button" id="reopen-btn">Wieder als „Gerade am Lesen“ markieren</button>
+        </div>
+      </div>
+
+      <footer class="sheet-foot">
+        <button class="btn btn-quiet sheet-cancel" type="button" data-close>Abbrechen</button>
+        <button class="btn btn-primary" type="submit" id="finish-submit">Als gelesen speichern</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Sheet: Lesestand eintragen -->
+  <dialog class="sheet sheet-compact" id="progress-sheet" aria-labelledby="progress-sheet-title">
+    <form class="sheet-form" id="progress-form" novalidate>
+      <header class="sheet-head">
+        <span class="grabber" aria-hidden="true"></span>
+        <div class="sheet-head-row">
+          <div class="sheet-head-text">
+            <h2 class="sheet-title" id="progress-sheet-title">Lesestand eintragen</h2>
+            <p class="sub" id="progress-sheet-sub"></p>
+          </div>
+          <button class="icon-btn" type="button" data-close aria-label="Schließen"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </header>
+      <div class="sheet-body">
+        <div class="stepper">
+          <button class="icon-btn icon-btn-filled" type="button" data-delta="-1" id="step-down"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
+          <div class="stepper-value">
+            <span id="stepper-prefix" aria-hidden="true">S.</span>
+            <input type="number" id="progress-input" inputmode="numeric" min="0">
+            <span id="stepper-suffix" aria-hidden="true"></span>
+          </div>
+          <button class="icon-btn icon-btn-filled" type="button" data-delta="1" id="step-up"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        </div>
+        <input type="range" id="progress-range" class="range" min="0" aria-hidden="true" tabindex="-1">
+        <p class="hint hint-center" id="progress-hint" aria-live="polite"></p>
+        <fieldset class="field field-split">
+          <legend class="field-label">Notiz zu dieser Stelle</legend>
+          <div class="field">
+            <label class="text-label" for="progress-note"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-lock"/></svg>Nur für dich</label>
+            <textarea id="progress-note" rows="2" placeholder="Was geht dir gerade durch den Kopf?"></textarea>
+          </div>
+          <div class="field">
+            <label class="text-label" for="progress-comment"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-users"/></svg>Für den Club</label>
+            <textarea id="progress-comment" rows="2" placeholder="Was willst du mit den anderen teilen?" aria-describedby="progress-comment-hint"></textarea>
+            <p class="hint" id="progress-comment-hint">Die anderen sehen es erst, wenn sie an dieser Stelle sind. Kein Spoiler.</p>
+          </div>
+        </fieldset>
+      </div>
+      <footer class="sheet-foot">
+        <button class="btn btn-quiet sheet-cancel" type="button" data-close>Abbrechen</button>
+        <button class="btn btn-primary" type="submit" id="progress-submit">Speichern</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Sheet: Buch für die Abstimmung vorschlagen -->
+  <dialog class="sheet" id="propose-sheet" aria-labelledby="propose-title">
+    <form class="sheet-form" id="propose-form" novalidate>
+      <header class="sheet-head">
+        <span class="grabber" aria-hidden="true"></span>
+        <div class="sheet-head-row">
+          <div class="sheet-head-text">
+            <h2 class="sheet-title" id="propose-title">Buch vorschlagen</h2>
+            <p class="sub" id="propose-sub"></p>
+          </div>
+          <button class="icon-btn" type="button" data-close aria-label="Schließen"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </header>
+      <div class="sheet-body">
+        <div class="searchbox">
+          <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+          <label class="sr-only" for="propose-search">Buch suchen</label>
+          <input type="text" id="propose-search" placeholder="Titel oder Autor:in suchen" autocomplete="off" enterkeyhint="search">
+        </div>
+        <fieldset class="field">
+          <legend class="field-label" id="propose-list-label">Von deinem Stapel</legend>
+          <div class="pick-list" id="propose-list" role="radiogroup" aria-labelledby="propose-list-label"></div>
+        </fieldset>
+        <div class="field">
+          <label class="field-label" for="propose-why">Warum dieses Buch? <span class="field-aside">optional</span></label>
+          <textarea id="propose-why" rows="2" maxlength="140" placeholder="Ein Satz für die anderen"></textarea>
+        </div>
+      </div>
+      <footer class="sheet-foot">
+        <button class="btn btn-quiet sheet-cancel" type="button" data-close>Abbrechen</button>
+        <button class="btn btn-primary" type="submit" id="propose-submit" disabled>Vorschlagen</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Sheet: Leute in den Club einladen -->
+  <dialog class="sheet" id="invite-sheet" aria-labelledby="invite-title">
+    <form class="sheet-form" id="invite-form" novalidate>
+      <header class="sheet-head">
+        <span class="grabber" aria-hidden="true"></span>
+        <div class="sheet-head-row">
+          <div class="sheet-head-text">
+            <h2 class="sheet-title" id="invite-title">Leute einladen</h2>
+            <p class="sub" id="invite-sub"></p>
+          </div>
+          <button class="icon-btn" type="button" data-close aria-label="Schließen"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </header>
+      <div class="sheet-body">
+        <div class="field">
+          <p class="field-label">Einladungslink</p>
+          <div class="linkbox">
+            <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>
+            <span id="invite-link">lesemaus.app/c/pcy-7f3k</span>
+            <button class="btn btn-tonal btn-sm" type="button" id="invite-copy"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-copy"/></svg>Kopieren</button>
+          </div>
+          <p class="hint">Wer den Link öffnet, sieht Club, Buch und Mitglieder und kann mit einem Tipp beitreten. Der Link gilt 7 Tage.</p>
+        </div>
+        <div class="field">
+          <p class="field-label">Teilen über</p>
+          <div class="share-row">
+            <button type="button" class="share-btn" data-share="WhatsApp"><span class="share-ic" style="--c:#4ade80"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span>WhatsApp</button>
+            <button type="button" class="share-btn" data-share="Signal"><span class="share-ic" style="--c:#7aa7ff"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span>Signal</button>
+            <button type="button" class="share-btn" data-share="Mail"><span class="share-ic" style="--c:#e2a9ff"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></span>Mail</button>
+            <button type="button" class="share-btn" data-share="Mehr"><span class="share-ic" style="--c:#c6bfdd"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></span>Mehr</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="invite-name">Oder direkt einladen <span class="field-aside" id="invite-seats"></span></label>
+          <div class="vibe-add">
+            <input type="text" id="invite-name" placeholder="Name oder E-Mail" autocomplete="off" enterkeyhint="send">
+            <button class="btn btn-tonal btn-sm" type="button" id="invite-send"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-send"/></svg>Einladen</button>
+          </div>
+          <ul class="invite-list" id="invite-list"></ul>
+        </div>
+      </div>
+      <footer class="sheet-foot">
+        <button class="btn btn-primary" type="button" data-close>Fertig</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Jahresrückblick wie Spotify Wrapped: Folien zum Durchtippen -->
+  <div class="stories" id="stories" role="dialog" aria-modal="true" aria-label="Dein Lesejahr" hidden></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-text"></span>
+    <button class="toast-btn" type="button" id="toast-btn" hidden>Rückgängig</button>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/book.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/screens-home.js"></script>
+  <script src="js/screens-club.js"></script>
+  <script src="js/screens-discover.js"></script>
+  <script src="js/screens-me.js"></script>
+  <script src="js/stories.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

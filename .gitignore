@@ -1,0 +1,7 @@
+# Generiert von build_export.py
+export/index.html
+export/*.zip
+
+__pycache__/
+.DS_Store
+Thumbs.db
