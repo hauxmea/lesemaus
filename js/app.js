@@ -1,6 +1,6 @@
 /* ==========================================================================
    Lesemaus · Prototyp · Routen (Informationsarchitektur, Folie 29)
-   Tab-Leiste: Heute · Leseclubs · Entdecken · Bibliothek, Profil über den Avatar
+   Tab-Leiste: Home · Leseclubs · Entdecken · Bibliothek, Profil über den Avatar
    ========================================================================== */
 (() => {
   'use strict';
@@ -8,7 +8,8 @@
   const { BOOKS, PEOPLE, CLUBS } = A;
 
   A.start([
-    { name: 'heute', re: /^\/heute$/, tab: 'heute', root: true, title: () => 'Heute' },
+    { name: 'heute', re: /^\/heute$/, tab: 'heute', root: true, title: () => 'Home' },
+    { name: 'mitteilungen', re: /^\/mitteilungen$/, parent: '#/heute', title: () => 'Mitteilungen', enter: () => A.enterAlerts() },
     { name: 'clubs', re: /^\/clubs$/, tab: 'clubs', root: true, title: () => 'Leseclubs' },
     { name: 'vote', re: /^\/club\/(pcy)\/abstimmung$/, tab: 'clubs', parent: '#/club/pcy', title: () => 'Abstimmung' },
     { name: 'discussion', re: /^\/club\/(pcy)\/diskussion$/, tab: 'clubs', parent: '#/club/pcy', title: () => 'Diskussion' },

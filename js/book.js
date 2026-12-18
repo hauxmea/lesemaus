@@ -41,6 +41,8 @@
     myVibes: D.MY_VIBES.map((v) => ({ ...v })),
     imported: false,
     invites: [],
+    // Bereits gesehene Mitteilungen (IDs aus App.alerts)
+    seenAlerts: ['post-p1', 'post-p2', 'post-p3', 'post-p5', 'fin-mia', 'pr-jonas'],
     notes: [
       { id: 'n1', page: 34, date: ago(25, 22), text: 'Richards Stimme zieht mich sofort rein. Hampden fühlt sich an wie ein Ort, an dem ich schon mal war.' },
       { id: 'n2', page: 148, date: ago(19), text: 'Warum will ich so dringend zu dieser Clique gehören, obwohl alles an ihnen falsch ist?' },
@@ -531,6 +533,15 @@
   const unitMax = () => (kindle() ? 100 : BOOK.pages);
   const toUnit = (page) => (kindle() ? pct(page) : page);
   const fromUnit = (v) => (kindle() ? Math.round((v / 100) * BOOK.pages) : v);
+  function clubVisibility(page) {
+    let threshold = `Seite ${page}`;
+    if (kindle()) {
+      const percent = pct(page);
+      // Nach einem Editionswechsel darf gerundeter Fortschritt keinen zu frühen Zugriff versprechen.
+      threshold = `${fromUnit(percent) < page ? percent + 1 : percent} %`;
+    }
+    return `Clubbeitrag – für Mitglieder sichtbar ab ${threshold}`;
+  }
 
   function syncProgress(raw, { fromTyping = false } = {}) {
     const max = unitMax();
@@ -541,6 +552,7 @@
     if (!fromTyping || warn) pInput.value = v;
     pRange.value = v;
     pRange.style.setProperty('--fill', `${(v / max) * 100}%`);
+    $('#progress-comment-label').textContent = clubVisibility(fromUnit(v));
     $('#step-down').disabled = v <= 0;
     $('#step-up').disabled = v >= max;
     const end = v >= max;
@@ -789,7 +801,7 @@
           <div class="entry-actions"><button class="icon-btn" type="button" data-delete-note="${n.id}" aria-label="Notiz ${posText(n.page)} löschen"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button></div>
         </li>`;
       }).join('')
-      : '<li class="empty">Noch keine Notizen. Halte fest, was dir beim Lesen durch den Kopf geht.</li>';
+      : '<li class="empty">Zu diesem Buch hast du noch keine Notizen.</li>';
   }
 
   // Löschen ohne Rückfrage, dafür mit Rückgängig (Fehler korrigieren statt bestrafen)
@@ -801,7 +813,7 @@
       n.visibility = n.visibility === 'club' ? 'private' : 'club';
       save(); render();
       $(`[data-toggle-vis="${n.id}"]`)?.focus({ preventScroll: true });
-      toast(n.visibility === 'club' ? `Notiz zu ${posLabel(n.page)} ist jetzt für die Performative Classics Yappers sichtbar` : `Notiz zu ${posLabel(n.page)} ist jetzt privat`, { undo: () => { state = before; save(); render(); } });
+      toast(n.visibility === 'club' ? clubVisibility(n.page) : `Notiz zu ${posLabel(n.page)} ist jetzt privat`, { undo: () => { state = before; save(); render(); } });
       return;
     }
     const btn = e.target.closest('[data-delete-note]');
@@ -930,7 +942,7 @@
     save, snapshot, toast, flash, render, updateCta, toggleStack, openProgress, openFinish, openSheet, closeSheet,
     restore(s) { state = s; save(); render(); },
     reset() { state = defaults(); finishDraft = null; revealFrom = null; save(); render(); },
-    isDone, pct, posLabel, posText, allPosts, ratingWord, relDay, fmtDate, esc, dec, num, plural, moodRgb, starIcons, setStarFill, avatar, kindle, dot, meetingParts,
+    isDone, pct, posLabel, posText, distance, clubVisibility, allPosts, ratingWord, relDay, fmtDate, esc, dec, num, plural, moodRgb, starIcons, setStarFill, avatar, kindle, dot, meetingParts,
     GOAL,
   };
 

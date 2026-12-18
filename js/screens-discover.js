@@ -27,13 +27,13 @@
     if (inDetail) {
       return `
       <article class="card card-social rec">
-        <p class="rec-from">${avatar(p)}<span><a href="${personHref(p.id)}"><strong>${esc(p.name)}</strong></a> empfiehlt es dir · <span class="match">${p.match} % Match</span></span></p>
+        ${A.recommendationSource(p)}
         <p class="rec-why" style="margin:0">„${esc(rec.why)}“</p>
       </article>`;
     }
     return `
       <article class="card card-social rec">
-        <p class="rec-from">${avatar(p)}<span><a href="${personHref(p.id)}"><strong>${esc(p.name)}</strong></a> empfiehlt dir · <span class="match">${p.match} % Match</span></span></p>
+        ${A.recommendationSource(p)}
         <a class="rec-body" href="${bookHref(rec.book)}">${cover(rec.book, 'bcover-md')}<div><p class="book-row-title">${esc(b.title)}</p><p class="book-row-meta">${esc(b.author)} · ${b.pages} Seiten</p><p class="rec-why">„${esc(rec.why)}“</p></div></a>
         <div class="btn-row">${stackBtn(rec.book) || statusPill(rec.book)}</div>
       </article>`;
@@ -73,9 +73,9 @@
       <div class="cols" id="disc-main" ${discQuery.trim() ? 'hidden' : ''}>
         <div class="col-main">
           <section class="card lust-card" aria-labelledby="h-lust">
-            <div><p class="h2">Aus deinem Stapel</p><h2 class="lust-title" id="h-lust">Worauf hast du Lust?</h2><p class="sub" style="margin-top:var(--s1)">Wähl eine Stimmung, wir suchen zuerst bei dir, dann bei deinen Leuten.</p></div>
+            <div><p class="h2">Aus deinem Stapel</p><h2 class="lust-title" id="h-lust">Worauf hast du Lust?</h2><p class="sub" style="margin-top:var(--s1)">Etwas Kurzes oder etwas Spannendes? Wir suchen auf deinem Stapel und bei deinen Leuten.</p></div>
             <div class="chips">${quick.map((m) => `<a class="chip-link" style="--m:${moodRgb(m)}" href="#/entdecken/lust?m=${encodeURIComponent(m)}">${esc(m)}</a>`).join('')}</div>
-            <a class="btn btn-primary" href="#/entdecken/lust">${icon('sparkle')}Stimmung wählen</a>
+            <a class="btn btn-primary" href="#/entdecken/lust">${icon('sparkle')}Nach Stimmung oder Länge suchen</a>
           </section>
           <section class="section" aria-labelledby="h-recs">
             <div class="section-head"><h2 class="h2" id="h-recs">${icon('heart')}Von deinen Leuten für dich</h2></div>
@@ -106,9 +106,12 @@
   A.screens.lust = (q) => {
     const sel = (q.get('m') || '').split(',').filter(Boolean);
     const len = q.get('l') || '';
-    const lenOk = LENGTHS.find(([k]) => k === len)?.[2] || (() => true);
+    const lenOk = LENGTHS.find(([k]) => k === len)?.[2];
     const hits = (id) => BOOKS[id].moods.filter((m) => sel.includes(m));
-    const fromStack = S().stack.map((id) => ({ id, h: hits(id) })).filter((x) => x.h.length && lenOk(BOOKS[x.id].pages)).sort((a, b) => b.h.length - a.h.length);
+    const matching = (books) => books.map((x) => ({ ...x, h: hits(x.id) }))
+      .filter((x) => (!sel.length || x.h.length) && (!lenOk || lenOk(BOOKS[x.id].pages)))
+      .sort((a, b) => b.h.length - a.h.length);
+    const fromStack = matching(S().stack.map((id) => ({ id })));
 
     const seen = new Set(S().stack);
     const fromCircle = [];
@@ -116,7 +119,7 @@
     circle().forEach((p) => (p.read || []).forEach(([b, r]) => {
       if (r >= 4 && !seen.has(b) && !status(b)) { seen.add(b); fromCircle.push({ id: b, who: p, why: `gab ${dec(r)} Sterne` }); }
     }));
-    const results2 = fromCircle.map((x) => ({ ...x, h: hits(x.id) })).filter((x) => x.h.length && lenOk(BOOKS[x.id].pages)).sort((a, b) => b.h.length - a.h.length);
+    const results2 = matching(fromCircle);
 
     const row = (x, extra) => `
       <div class="book-row">
@@ -124,13 +127,13 @@
         <div>
           <a class="book-row-title" href="${bookHref(x.id)}">${esc(BOOKS[x.id].title)}</a>
           <p class="book-row-meta">${esc(BOOKS[x.id].author)} · ${BOOKS[x.id].pages} Seiten${extra || ''}</p>
-          <ul class="result-why book-row-extra" aria-label="Passt zu">${x.h.map((m) => `<li style="--m:${moodRgb(m)}">${esc(m)}</li>`).join('')}</ul>
+          ${x.h.length ? `<ul class="result-why book-row-extra" aria-label="Passt zu">${x.h.map((m) => `<li style="--m:${moodRgb(m)}">${esc(m)}</li>`).join('')}</ul>` : ''}
         </div>
         ${stackBtn(x.id, 'icon-btn stack-btn') ? `<button type="button" class="icon-btn stack-btn" data-act="stack" data-id="${x.id}" id="lstack-${x.id}" aria-pressed="${status(x.id) === 'stack'}" aria-label="${status(x.id) === 'stack' ? 'Vom Stapel nehmen' : 'Auf meinen Stapel'}">${icon(status(x.id) === 'stack' ? 'check' : 'plus')}</button>` : '<span></span>'}
       </div>`;
 
-    const results = !sel.length
-      ? `<div class="empty-state">${icon('sparkle')}<p>Wähl oben mindestens eine Stimmung.</p></div>`
+    const results = !sel.length && !lenOk
+      ? `<div class="empty-state">${icon('sparkle')}<p>Wähl eine Stimmung oder eine Buchlänge.</p></div>`
       : `
         <section class="section" aria-labelledby="h-l1">
           <h2 class="h2" id="h-l1">${icon('stack')}Aus deinem Stapel · ${fromStack.length}</h2>
@@ -138,7 +141,7 @@
         </section>
         <section class="section" aria-labelledby="h-l2">
           <h2 class="h2" id="h-l2">${icon('heart')}Von deinen Leuten · ${results2.length}</h2>
-          ${results2.length ? `<div class="list">${results2.map((x) => row(x, ` · <span class="match">${esc(x.who.name)} ${x.why}</span>`)).join('')}</div>` : '<p class="empty">Hier passt gerade nichts. Probier eine andere Stimmung.</p>'}
+          ${results2.length ? `<div class="list">${results2.map((x) => row(x, ` · <span class="match">${esc(x.who.name)} ${x.why}</span>`)).join('')}</div>` : '<p class="empty">Kein passendes Buch aus deinem Kreis. Probier eine andere Länge oder Stimmung.</p>'}
         </section>`;
 
     return `
@@ -146,7 +149,7 @@
       <header class="screen-head">
         <p class="eyebrow"><a href="#/entdecken">Entdecken</a></p>
         <h1 class="screen-title" data-page-title>Worauf hast du Lust?</h1>
-        <p class="screen-sub">Wähl eine oder mehrere Stimmungen.</p>
+        <p class="screen-sub">Stimmung und Buchlänge kannst du einzeln wählen oder kombinieren.</p>
       </header>
       <section class="card" aria-label="Auswahl">
         <div class="chips" role="group" aria-label="Stimmungen">${D.MOODS.map((m, i) => `<button type="button" class="chip" id="lust-m-${i}" data-act="lust-mood" data-id="${esc(m.id)}" style="--m:${m.rgb}" aria-pressed="${sel.includes(m.id)}">${esc(m.id)}</button>`).join('')}</div>
@@ -212,6 +215,10 @@
             <div class="memory-rating" style="margin-top:var(--s3)">${mine.rating ? `${stars(mine.rating, 'stars-md')}<span class="memory-score">${dec(mine.rating)}</span><span class="memory-word">${LM.ratingWord(mine.rating)}</span>` : ''}</div>
             ${mine.moods.length ? `<div style="margin-top:var(--s3)">${moodTags(mine.moods)}</div>` : ''}
             <p class="sub" style="margin-top:var(--s3)">Beendet am ${LM.fmtDate(mine.finishedAt)}</p>
+          </section>
+          <section class="card" aria-labelledby="h-book-notes">
+            <div class="card-head"><h2 class="h2" id="h-book-notes">Deine Notizen</h2></div>
+            ${mine.notes.length ? `<ol class="feed">${mine.notes.map((n) => `<li class="entry is-note">${LM.dot('note')}<p class="entry-meta"><span class="page-tag">S. ${n.page}</span>Nur für dich</p><p class="entry-text">${esc(n.text)}</p></li>`).join('')}</ol>` : '<p class="empty">Zu diesem Buch hast du noch keine Notizen.</p>'}
           </section>` : ''}
           ${rec ? recCard(rec, true) : ''}
           ${proposal || myProp ? `<a class="card card-link act" href="#/club/pcy/abstimmung" style="margin:0"><span class="act-ic">${icon('vote')}</span><span><span class="act-title">Für die Abstimmung vorgeschlagen</span><span class="act-sub" style="display:block">${myProp ? 'von dir' : `von ${esc(PEOPLE[proposal.by].name)}`} · ${esc(CLUBS.pcy.vote.title)}</span></span>${icon('chevron')}</a>` : ''}
@@ -262,7 +269,7 @@
             <div class="match-text">
               <p class="h2">Geschmacks-Match</p>
               <h2 class="card-title" id="h-match">Ihr mögt beide ${p.shared.map(esc).join(' und ')}</h2>
-              <p class="sub">Berechnet aus euren Bewertungen und Stimmungen, nicht aus Verkaufszahlen.</p>
+              <p class="sub">Der Wert beschreibt euren ähnlichen Lesegeschmack, nicht die Trefferchance für ein bestimmtes Buch. Im Prototyp ist er ein Beispielwert.</p>
             </div>
             ${bond ? `<a class="bond" href="${bookHref(p.bond)}">${cover(p.bond, 'bcover-sm')}<p>Das Buch, das euch verbindet<strong>${esc(bond.title)}</strong></p></a>` : ''}
           </section>

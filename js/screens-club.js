@@ -228,12 +228,11 @@
           <p class="spoiler-note">${icon('lock')}<span>${done ? 'Du bist durch, alle Kommentare sind offen.' : `Kein Spoiler: Du siehst nur Kommentare bis zu deiner Stelle. Trag deinen Lesestand ein, um weitere freizuschalten.`}</span></p>
           <ol class="feed" id="discussion-feed">${items}${lock}</ol>
           <form class="composer" id="composer" novalidate>
-            <label class="sr-only" for="composer-text">Kommentar schreiben</label>
+            <label class="text-label" for="composer-text">${icon('users', 'ic-sm')}${LM.clubVisibility(page)}</label>
             <div class="composer-row">
               <textarea id="composer-text" rows="1" maxlength="600" placeholder="Was denkst du gerade?"></textarea>
               <button class="icon-btn" type="submit" id="composer-send" aria-label="Kommentar teilen" disabled>${icon('send')}</button>
             </div>
-            <p class="composer-hint">${icon('bookmark', 'ic-sm')}Erscheint bei ${LM.posLabel(page)}. Sehen nur die, die schon so weit sind.</p>
           </form>
         </div>
         <aside class="col-side">

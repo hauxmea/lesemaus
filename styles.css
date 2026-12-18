@@ -189,6 +189,7 @@ legend { padding: 0; }
 .view-book .club      { order: 6; }
 .view-book .talk      { order: 7; }
 .view-book .notes     { order: 8; }
+body[data-state="done"] .view-book .notes { order: 2; }
 .view-book .page-foot { order: 9; }
 
 body[data-state="reading"] .view-book .memory,

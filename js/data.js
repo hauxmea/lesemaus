@@ -156,7 +156,7 @@ window.LMData = (() => {
 
   /* Meine Bibliothek: dieses Jahr gelesen (Buch, Sterne, Stimmungen, vor wie vielen Tagen beendet) */
   const MY_READ = [
-    ['rebecca', 4.5, ['düster', 'atmosphärisch', 'spannend'], 35],
+    ['rebecca', 4.5, ['düster', 'atmosphärisch', 'spannend'], 35, [{ page: 42, text: 'Das Haus wirkt auf mich fast wie eine eigene Figur.' }]],
     ['atlas-six', 3, ['spannend', 'atmosphärisch'], 60],
     ['dorian-gray', 3.5, ['düster', 'tiefgründig'], 85],
     ['bell-jar', 4, ['düster', 'tiefgründig', 'melancholisch'], 110],
@@ -166,7 +166,7 @@ window.LMData = (() => {
     ['normal-people', 3.5, ['melancholisch', 'emotional'], 228],
     ['never-let-me-go', 4, ['melancholisch', 'tiefgründig'], 260],
     ['circe', 4.5, ['emotional', 'atmosphärisch', 'hoffnungsvoll'], 290],
-  ].map(([book, rating, moods, days]) => ({ book, rating, moods, finishedAt: ago(days).slice(0, 10) }));
+  ].map(([book, rating, moods, days, notes = []]) => ({ book, rating, moods, notes, finishedAt: ago(days).slice(0, 10) }));
 
   /* Empfehlungen von Menschen, jeweils mit Begründung */
   const RECS = [
@@ -179,5 +179,14 @@ window.LMData = (() => {
 
   const GOAL = { booksTarget: 12, pagesTarget: 4500 };
 
-  return { DAY, at, ago, BOOKS, FAMILIES, MOODS, MY_VIBES, VIBE_SYNONYMS, CLUB_VIBES_SH, PEOPLE, ME_PROFILE, SH_MEMBERS, POSTS, CLUBS, MY_READ, RECS, GOAL, nextMonth };
+  /* Weitere Ereignisse für die Mitteilungen. Kommentare kommen aus POSTS, Abschlüsse aus SH_MEMBERS. */
+  const ACTIVITY = [
+    { id: 'pr-vivi', type: 'progress', who: 'vivi', book: 'secret-history', page: 531, date: ago(0, 7, 40) },
+    { id: 'pr-jonas', type: 'progress', who: 'jonas', book: 'secret-history', page: 214, date: ago(1, 22, 15) },
+    { id: 'rec-piranesi', type: 'rec', who: 'jonas', book: 'piranesi', date: ago(1, 18, 5) },
+    { id: 'inv-fantasy', type: 'invite', who: 'vivi', club: 'fantasy', date: ago(1, 12, 0) },
+    { id: 'vote-pcy', type: 'vote', club: 'pcy', date: ago(4, 20, 0) },
+  ];
+
+  return { DAY, at, ago, BOOKS, FAMILIES, MOODS, MY_VIBES, VIBE_SYNONYMS, CLUB_VIBES_SH, PEOPLE, ME_PROFILE, SH_MEMBERS, POSTS, CLUBS, MY_READ, RECS, GOAL, ACTIVITY, nextMonth };
 })();

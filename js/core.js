@@ -27,6 +27,9 @@ window.App = (() => {
   const moodTags = (moods, cls = 'tags') => `<ul class="${cls}">${moods.map((m) => `<li style="--m:${moodRgb(m)}">${esc(m)}</li>`).join('')}</ul>`;
   const bookHref = (id) => `#/buch/${id}`;
   const personHref = (id) => (PEOPLE[id]?.me ? '#/profil' : `#/person/${id}`);
+  function recommendationSource(p) {
+    return `<p class="rec-from">${avatar(p)}<span>Empfohlen von <a href="${personHref(p.id)}"><strong>${esc(p.name)}</strong></a><br><span class="match">${p.match} % Geschmacks-Match</span> · Ihr mögt beide: ${p.shared.map(esc).join(', ')}.</span></p>`;
+  }
 
   const myPage = () => (LM.isDone() ? BOOKS['secret-history'].pages : S().page);
   function myReads() {
@@ -119,13 +122,29 @@ window.App = (() => {
     const after = b.v + 1 >= b.t ? 'und dein Jahresziel ist geschafft' : `und du stehst bei <strong>${b.v + 1} von ${b.t}</strong>${g.pace === 'almost' ? ', wieder im Plan' : ''}`;
     return `Noch <strong>${restTxt}</strong> in „${esc(g.sh.title)}“, dann zählt es mit <strong>+${num(g.sh.pages)} Seiten</strong> ${after}.`;
   }
-  // Mini-Lesespur: wer im Club wo steht
+  // Mini-Lesespur: wer im Club wo steht, mit Seitenskala (Kindle: Prozent) und Häkchen für alle, die durch sind
   function ptrack() {
     const mine = myPage();
-    const ms = D.SH_MEMBERS.map((m) => ({ p: PEOPLE[m.id], x: LM.pct(m.me ? mine : m.page), me: !!m.me })).sort((a, b) => a.x - b.x || (a.me ? -1 : 1));
+    const total = BOOKS['secret-history'].pages;
+    const ms = D.SH_MEMBERS.map((m) => {
+      const page = m.me ? mine : m.page;
+      return { p: PEOPLE[m.id], page, x: LM.pct(page), me: !!m.me, done: page >= total };
+    }).sort((a, b) => a.x - b.x || (a.me ? -1 : 1));
     let prev = -99, st = 0, max = 0;
     ms.forEach((o) => { st = o.x - prev < 7 ? st + 1 : 0; o.st = st; prev = o.x; max = Math.max(max, st); });
-    return `<div class="ptrack" aria-hidden="true" style="margin-top:${32 + max * 14}px"><span class="ptrack-read" style="width:${LM.pct(mine)}%"></span>${ms.map((o) => `<span class="ptrack-who${o.me ? ' is-me' : ''}" style="--x:${o.x};--stack:${o.st}">${avatar(o.p)}</span>`).join('')}</div>`;
+    // Beschriftungen zu nah am Ende fallen weg, damit sie sich nicht überlappen
+    const ticks = LM.kindle()
+      ? [0, 25, 50, 75, 100].map((v) => [v, `${v} %`])
+      : [...Array.from({ length: Math.floor(total / 100) + 1 }, (_, i) => i * 100).filter((v) => (total - v) / total > 0.12), total].map((v) => [(v / total) * 100, v]);
+    const label = ms.map((o) => `${o.me ? 'Du' : o.p.name}: ${o.done ? 'durch' : LM.posLabel(o.page)}`).join(', ');
+    // Gleiches Markup wie die Lesespur im Buch-Screen, damit beide gleich aussehen
+    return `<figure class="trail ptrack" role="img" aria-label="Lesestand im Club. ${esc(label)}">
+      <div class="trail-members" style="--max-stack:${max}">
+        ${ms.map((o) => `<span class="trail-member${o.me ? ' is-me' : ''}" style="--x:${o.x};--c:${o.p.color};--stack:${o.st}">${avatar(o.p)}${o.done ? `<span class="ptrack-done">${icon('check')}</span>` : ''}</span>`).join('')}
+      </div>
+      <div class="trail-track"><span class="trail-read" style="width:${LM.pct(mine)}%"></span>${mine < total ? `<span class="trail-ahead" style="left:${LM.pct(mine)}%"></span>` : ''}</div>
+      <div class="ptrack-scale">${ticks.map(([x, t], i) => `<span class="ptrack-tick${i === 0 ? ' is-start' : i === ticks.length - 1 ? ' is-end' : ''}" style="--x:${x}">${t}</span>`).join('')}</div>
+    </figure>`;
   }
   const deadlineText = (iso) => { const p = LM.meetingParts(iso); return `${p.dow}, ${p.day}. ${p.mon}`; };
   function daysUntil(iso) {
@@ -189,7 +208,7 @@ window.App = (() => {
     const back = $('#back-btn');
     const prev = nav.length > 1 ? nav[nav.length - 2] : null;
     back.hidden = !!p.r.root || !(prev || parent);
-    $('#appbar-logo').hidden = !back.hidden;
+    $('#appbar-bell').hidden = !back.hidden;
     back.href = prev || parent || '#/heute';
     $('#back-label').textContent = titleOf(prev || parent || '#/heute');
 
@@ -280,7 +299,7 @@ window.App = (() => {
 
   return {
     D, LM, BOOKS, PEOPLE, CLUBS, $, $$, S, esc, dec, num, plural, avatar, moodRgb,
-    icon, cover, stars, moodTags, bookHref, personHref, myPage, myReads, status, statusPill, stackBtn, goalCard, goalInner, goalHint, ptrack, deadlineText, daysUntil,
+    icon, cover, stars, moodTags, bookHref, personHref, recommendationSource, myPage, myReads, status, statusPill, stackBtn, goalCard, goalInner, goalHint, goalData, ptrack, deadlineText, daysUntil,
     screens, actions, draw, start, resetAll, get current() { return current; }, set afterDraw(fn) { afterDraw = fn; },
   };
 })();

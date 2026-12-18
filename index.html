@@ -56,6 +56,7 @@
       <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></symbol>
       <symbol id="i-stack" viewBox="0 0 24 24"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/></symbol>
       <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.3-5.5 6.5-5.5 1.6 0 3 .4 4.2 1.2"/><path d="M18 14v6M15 17h6"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
     </defs>
   </svg>
 
@@ -65,18 +66,19 @@
   <header class="topbar">
     <a class="logo" href="#/heute"><span class="logo-moon" aria-hidden="true">☾</span>Lesemaus</a>
     <nav class="topnav" aria-label="Hauptnavigation">
-      <a href="#/heute" data-tab="heute">Heute</a>
+      <a href="#/heute" data-tab="heute">Home</a>
       <a href="#/clubs" data-tab="clubs">Leseclubs</a>
       <a href="#/entdecken" data-tab="entdecken">Entdecken</a>
       <a href="#/bibliothek" data-tab="bibliothek">Bibliothek</a>
     </nav>
+    <a class="bell-btn" href="#/mitteilungen" aria-label="Mitteilungen"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="bell-count" aria-hidden="true" hidden></span></a>
     <a class="avatar-btn" href="#/profil" data-tab="profil" aria-label="Dein Profil und Rückblick"><span class="avatar" aria-hidden="true">B<img src="img/bingus.jpg" alt="" onerror="this.remove()"></span></a>
   </header>
 
-  <!-- Mobil: hierarchische Navigation zurück, Titel erscheint erst, wenn der große Titel verschwindet -->
+  <!-- Mobil: Glocke auf den Haupt-Screens, Zurück auf Unterseiten; Titel erscheint erst, wenn der große Titel verschwindet -->
   <header class="appbar" id="appbar">
     <a class="back-btn" id="back-btn" href="#/heute" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span id="back-label">Zurück</span></a>
-    <span class="appbar-logo" id="appbar-logo" aria-hidden="true">☾</span>
+    <a class="bell-btn" id="appbar-bell" href="#/mitteilungen" aria-label="Mitteilungen"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="bell-count" aria-hidden="true" hidden></span></a>
     <span class="appbar-title" id="appbar-title" aria-hidden="true"></span>
     <a class="avatar-btn" href="#/profil" aria-label="Dein Profil und Rückblick"><span class="avatar" aria-hidden="true">B<img src="img/bingus.jpg" alt="" onerror="this.remove()"></span></a>
   </header>
@@ -134,7 +136,7 @@
           </section>
 
           <section class="card next" id="next" aria-labelledby="next-title">
-            <h2 class="h2" id="next-title"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>Für danach, von Floppa</h2>
+            <h2 class="h2" id="next-title"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>Für danach · empfohlen von Floppa</h2>
             <a class="next-body" href="#/buch/bunny">
               <div class="mini-cover mini-cover-bunny" aria-hidden="true"><span>bunny</span><img class="cover-img" src="https://covers.openlibrary.org/b/id/8807371-M.jpg" alt="" loading="lazy" decoding="async"></div>
               <div>
@@ -239,7 +241,7 @@
   </div>
 
   <nav class="tabbar" aria-label="Hauptnavigation">
-    <a href="#/heute" data-tab="heute"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Heute</a>
+    <a href="#/heute" data-tab="heute"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
     <a href="#/clubs" data-tab="clubs"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Leseclubs</a>
     <a href="#/entdecken" data-tab="entdecken"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg>Entdecken</a>
     <a href="#/bibliothek" data-tab="bibliothek"><svg class="ic" aria-hidden="true"><use href="#i-books"/></svg>Bibliothek</a>
@@ -278,7 +280,7 @@
         </fieldset>
 
         <fieldset class="field">
-          <legend class="field-label">Welcher Vibe bleibt?</legend>
+          <legend class="field-label">Welche Stimmung hinterlässt das Buch?</legend>
           <div class="vibe-groups" id="mood-chips"></div>
           <div class="vibe-picked" id="vibe-picked"></div>
           <p class="sr-only" id="vibe-status" aria-live="polite"></p>
@@ -302,7 +304,7 @@
         </fieldset>
 
         <fieldset class="field field-split">
-          <legend class="field-label">Was nimmst du mit?</legend>
+          <legend class="field-label">Deine Rezension (optional)</legend>
           <div class="field">
             <label class="text-label" for="note"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-lock"/></svg>Nur für dich</label>
             <textarea id="note" rows="3" placeholder="Ein Gedanke, ein Gefühl, ein Moment"></textarea>
@@ -370,13 +372,12 @@
         <fieldset class="field field-split">
           <legend class="field-label">Notiz zu dieser Stelle</legend>
           <div class="field">
-            <label class="text-label" for="progress-note"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-lock"/></svg>Nur für dich</label>
+            <label class="text-label" for="progress-note"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-lock"/></svg>Private Notiz – nur für dich</label>
             <textarea id="progress-note" rows="2" placeholder="Was geht dir gerade durch den Kopf?"></textarea>
           </div>
           <div class="field">
-            <label class="text-label" for="progress-comment"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-users"/></svg>Für den Club</label>
-            <textarea id="progress-comment" rows="2" placeholder="Was willst du mit den anderen teilen?" aria-describedby="progress-comment-hint"></textarea>
-            <p class="hint" id="progress-comment-hint">Die anderen sehen es erst, wenn sie an dieser Stelle sind. Kein Spoiler.</p>
+            <label class="text-label" for="progress-comment"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-users"/></svg><span id="progress-comment-label"></span></label>
+            <textarea id="progress-comment" rows="2" placeholder="Was willst du mit den anderen teilen?"></textarea>
           </div>
         </fieldset>
       </div>
